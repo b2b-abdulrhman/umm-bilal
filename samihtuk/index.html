@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سامحتك يا صديقي — واجب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--main:#5b3cc4;--dark:#3f2891;--soft:#e7e0ff;--bg:linear-gradient(160deg,#6a4fd8,#46178f)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:"Baloo Bhaijaan 2",system-ui,sans-serif;color:#1f2a3d;min-height:100vh;background:var(--bg);display:flex;justify-content:center;padding:12px}
+.app{width:min(920px,100%)}
+.screen{display:none;animation:fade .3s}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.panel{background:#fff;border-radius:26px;box-shadow:0 12px 34px rgba(0,0,0,.18);padding:clamp(14px,3.6vw,30px);text-align:center}
+h1{font-size:clamp(30px,6.5vw,52px);margin:.1em 0;color:var(--main);line-height:1.25}
+h2{font-size:clamp(24px,5vw,38px);margin:.1em 0}
+.sub{font-size:clamp(17px,3.6vw,24px);color:#5b6b82;margin:.3em 0 .7em}
+.emoji{font-size:clamp(62px,14vw,110px);line-height:1.1}
+.btn{font-family:inherit;font-weight:800;border:none;cursor:pointer;font-size:clamp(20px,4.4vw,30px);padding:.35em 1.3em;border-radius:999px;background:var(--main);color:#fff;box-shadow:0 5px 0 var(--dark)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--dark)}
+.btn:disabled{opacity:.45;cursor:default}
+input.name{font-family:inherit;font-size:clamp(22px,5vw,32px);text-align:center;width:min(420px,100%);padding:.3em .6em;border-radius:18px;border:4px solid var(--soft);outline:none;margin:.3em 0 .8em}
+input.name:focus{border-color:var(--main)}
+
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.chip{background:#fff;border-radius:999px;padding:4px 14px;font-weight:800;font-size:clamp(15px,3.2vw,21px);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.type{display:inline-block;background:var(--soft);color:var(--dark);border-radius:999px;padding:2px 14px;font-weight:800;font-size:clamp(14px,3vw,19px);margin-bottom:6px}
+.q{font-size:clamp(22px,5vw,36px);font-weight:800;line-height:1.4;margin:.15em 0 .2em}
+.qe{font-size:clamp(46px,10vw,76px);line-height:1.1}
+.speak{font-family:inherit;border:none;background:#eaf4ff;color:#2a6fb8;border-radius:999px;padding:.12em .9em;font-size:clamp(15px,3.4vw,20px);font-weight:700;cursor:pointer}
+.timer{height:10px;background:#eef1f5;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f2b632,var(--main));transition:width .25s linear}
+.area{margin-top:14px}
+.shake{animation:shake .45s}
+@keyframes shake{25%,75%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+
+/* kahoot tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{font-family:inherit;border:none;cursor:pointer;color:#fff;font-weight:800;font-size:clamp(18px,4.2vw,28px);border-radius:16px;padding:.7em .6em;display:flex;align-items:center;gap:.5em;text-align:right;min-height:90px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.tile .s{font-size:1.3em;flex:none}
+.t0{background:#e21b3c}.t1{background:#1368ce}.t2{background:#d89e00}.t3{background:#26890c}
+.tile.dim{opacity:.3}
+.tile.win{outline:6px solid #ffd54a;transform:scale(1.03)}
+.tf{grid-template-columns:1fr 1fr}
+.tf .tile{justify-content:center;font-size:clamp(28px,7vw,48px);min-height:130px}
+
+/* generic choice cards */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{font-family:inherit;cursor:pointer;border:4px solid #dfe6ee;background:#f7f9fc;border-radius:18px;padding:10px;font-size:clamp(17px,3.8vw,24px);font-weight:700;color:#1f2a3d}
+.card .i{display:block;font-size:clamp(34px,8vw,52px)}
+.card.ok{background:#e3f7ee;border-color:#26890c}
+.card.bad{background:#fdecea;border-color:#e21b3c}
+.card:disabled{cursor:default}
+.counter{font-weight:800;color:var(--dark);font-size:clamp(17px,3.8vw,23px);margin-bottom:8px}
+
+/* faces */
+.faces{display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
+.face{font-size:clamp(60px,14vw,96px);background:#f7f9fc;border:4px solid #dfe6ee;border-radius:50%;width:1.5em;height:1.5em;cursor:pointer;line-height:1.5em;padding:0;font-family:inherit}
+.face.ok{border-color:#26890c;background:#e3f7ee;transform:scale(1.1)}
+.face.bad{opacity:.35}
+
+/* sort */
+.sortcard{font-size:clamp(22px,5vw,34px);font-weight:800;background:#fff8e6;border:4px dashed #f2b632;border-radius:20px;padding:.5em;margin:6px auto 14px;max-width:560px}
+.sortcard .i{display:block;font-size:1.8em}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bin{font-family:inherit;cursor:pointer;border:none;border-radius:22px;padding:14px;color:#fff;font-weight:800;font-size:clamp(20px,4.6vw,30px);box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.bin .i{display:block;font-size:1.8em}
+.bin .n{display:block;font-size:.7em;opacity:.9}
+.binA{background:#26890c}.binB{background:#e21b3c}
+
+/* order / spell / fill slots */
+.slots{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.slot{min-height:46px;border:3px dashed #cfd8e3;border-radius:14px;display:flex;align-items:center;gap:10px;padding:4px 12px;font-size:clamp(17px,3.8vw,23px);font-weight:700;text-align:right}
+.slot b{background:var(--main);color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:none}
+.slot.full{border-style:solid;border-color:#26890c;background:#e3f7ee}
+.letters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.lt{font-family:inherit;font-size:clamp(34px,8vw,54px);font-weight:800;width:1.6em;height:1.6em;border-radius:16px;border:none;cursor:pointer;color:#fff;background:var(--main);box-shadow:0 5px 0 var(--dark)}
+.lt:disabled{opacity:.25}
+.lslots{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+.ls{font-size:clamp(34px,8vw,54px);font-weight:800;width:1.6em;height:1.6em;border-bottom:5px solid #cfd8e3;display:grid;place-items:center;color:var(--dark)}
+.word{font-size:clamp(40px,10vw,70px);font-weight:800;color:#26890c}
+.sentence{font-family:"Amiri",serif;font-size:clamp(22px,5vw,36px);line-height:2;background:#fff8e6;border-radius:18px;padding:.3em .7em;margin-bottom:14px}
+.blank{display:inline-block;min-width:3.4em;border-bottom:4px solid #f2b632;color:var(--dark);padding:0 .2em}
+.blank.cur{background:#fff0bf;border-radius:8px}
+.chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.chipb{font-family:inherit;font-weight:800;font-size:clamp(20px,4.6vw,30px);border:none;border-radius:999px;padding:.2em 1em;cursor:pointer;background:var(--soft);color:var(--dark);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.chipb:disabled{opacity:.3}
+
+/* match */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{display:flex;flex-direction:column;gap:10px}
+.m{font-family:inherit;cursor:pointer;border:4px solid #dfe6ee;background:#f7f9fc;border-radius:16px;padding:8px;font-size:clamp(16px,3.6vw,22px);font-weight:700;color:#1f2a3d;min-height:62px}
+.m .i{font-size:1.4em}
+.m.sel{border-color:var(--main);background:var(--soft)}
+.m.done{color:#fff;border-color:transparent}
+.m:disabled{cursor:default}
+
+/* scene */
+.scene{position:relative;width:100%;max-width:640px;margin:0 auto;aspect-ratio:16/10;border-radius:22px;overflow:hidden;background:linear-gradient(#dff1ff 0 62%,#e9d7b8 62%)}
+.scene .it{position:absolute;transform:translate(50%,-50%);font-size:clamp(34px,8vw,60px);background:none;border:none;cursor:pointer;line-height:1;padding:6px;border-radius:50%;font-family:inherit}
+.scene .it.ok{background:rgba(38,137,12,.25);outline:4px solid #26890c}
+.scene .lbl{position:absolute;transform:translate(50%,0);background:#fff;border-radius:10px;padding:0 8px;font-size:clamp(12px,2.8vw,16px);font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.scene .win{position:absolute;top:8%;width:18%;height:22%;background:#bfe3ff;border:5px solid #fff;border-radius:8px}
+
+/* breathing */
+.ring{width:min(300px,70vw);height:min(300px,70vw);margin:12px auto;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff,#c9efdd 55%,#86d3b0);box-shadow:0 0 0 10px rgba(134,211,176,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:scale(.6);transition:transform 4s ease-in-out}
+.ring .rf{font-size:clamp(60px,14vw,90px);line-height:1}
+.ring .rw{font-size:clamp(24px,5.4vw,34px);font-weight:800;color:#0f5c3e}
+.ring .rn{font-size:clamp(22px,5vw,30px);font-weight:800;color:#1f9d6b;min-height:1.2em}
+.dots{display:flex;justify-content:center;gap:10px;margin-bottom:12px}
+.dots i{width:22px;height:22px;border-radius:50%;border:3px solid #86d3b0;background:#fff}
+.dots i.on{background:#1f9d6b;border-color:#1f9d6b}
+.scene.park{background:linear-gradient(#cdeeff 0 50%,#9ed27a 50%)}
+/* feedback */
+.fb{display:none;margin-top:14px;border-radius:18px;padding:.45em .9em;font-size:clamp(18px,4vw,26px);font-weight:700}
+.fb.ok{display:block;background:#e3f7ee;color:#1d6b0a}
+.fb.no{display:block;background:#fff4e0;color:#a35f00}
+.pts{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(46px,12vw,90px);font-weight:800;color:#fff;background:var(--main);border-radius:30px;padding:.1em .6em;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:ptsup 1.2s forwards;pointer-events:none;z-index:9}
+@keyframes ptsup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
+
+.cert{border:8px double #f2b632;border-radius:26px;padding:clamp(16px,4vw,30px);background:linear-gradient(#fffdf6,#fff6dc)}
+.cert .nm{font-size:clamp(32px,8vw,58px);font-weight:800;color:var(--main);margin:.1em 0}
+.big{font-size:clamp(28px,6vw,44px);font-weight:800;color:var(--dark)}
+.note{font-size:clamp(17px,3.8vw,23px);background:#eaf4ff;color:#2a6fb8;border-radius:16px;padding:10px;margin-top:14px;font-weight:700}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-30px;font-style:normal;font-size:26px;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(max-width:520px){.tile{min-height:76px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="screen on" id="s-name">
+    <div class="panel">
+      <div class="emoji" id="startEmoji"></div>
+      <h1 id="startTitle"></h1>
+      <p class="sub">شعبة أحباب الرحمن — قيمة حسن الخلق</p>
+      <p class="sub" style="color:#1f2a3d;font-weight:800">اكتب اسمك يا بطل 👇</p>
+      <input class="name" id="nameIn" placeholder="الاسم" maxlength="30" autocomplete="off">
+      <br><button class="btn" id="nameBtn" disabled>ابدأ ◀</button>
+      <p class="sub" style="font-size:clamp(14px,3vw,18px)">⚡ كلّما أجبت أسرع وبدون خطأ، تحصل على نقاط أكثر!</p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-play">
+    <div class="top"><span class="chip" id="stepChip"></span><span class="chip" id="scoreChip">⭐ 0</span></div>
+    <div class="panel" id="box"></div>
+  </section>
+
+  <section class="screen" id="s-end">
+    <div class="panel">
+      <div class="cert" id="cert"></div>
+      <div class="note">📸 صوّر هذه الشاشة وأرسلها للمعلّم على الواتساب</div>
+    </div>
+  </section>
+</div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+const DATA={
+ "title": "سامحتك يا صديقي",
+ "icon": "🤝",
+ "items": [
+  {
+   "type": "info",
+   "e": "⚽🤝",
+   "text": "قصة اليوم: سامي أعطى صديقه خالد كرته، فرجعت الكرة مخدوشة… فاعتذر خالد. هيّا نحلّ الأسئلة!"
+  },
+  {
+   "type": "order",
+   "q": "رتّب أحداث القصة من الأوّل إلى الأخير",
+   "steps": [
+    {
+     "i_": "⚽",
+     "t": "سامي أعطى خالد كرته"
+    },
+    {
+     "i_": "😟",
+     "t": "الكرة رجعت مخدوشة"
+    },
+    {
+     "i_": "🙏",
+     "t": "خالد قال: أنا آسف"
+    },
+    {
+     "i_": "🤝",
+     "t": "سامي قال: سامحتك يا صديقي"
+    },
+    {
+     "i_": "😊",
+     "t": "لعبا معًا وفرحا"
+    }
+   ],
+   "ok": "رتّبت القصة كلّها!"
+  },
+  {
+   "type": "sort",
+   "q": "هل هذا عفو أم انتقام؟ اضغط على السلّة الصحيحة",
+   "bins": [
+    {
+     "i": "🤝",
+     "t": "عفو"
+    },
+    {
+     "i": "😠",
+     "t": "انتقام"
+    }
+   ],
+   "cards": [
+    {
+     "i": "😊",
+     "t": "أقول: لا بأس، سامحتك",
+     "b": 0
+    },
+    {
+     "i": "💥",
+     "t": "أخرّب لعبته كما خرّب لعبتي",
+     "b": 1
+    },
+    {
+     "i": "🤝",
+     "t": "أصافحه وأبتسم",
+     "b": 0
+    },
+    {
+     "i": "👊",
+     "t": "أردّ الضربة",
+     "b": 1
+    },
+    {
+     "i": "💚",
+     "t": "أقبل اعتذاره",
+     "b": 0
+    },
+    {
+     "i": "🚫",
+     "t": "أقول للكل: لا تلعبوا معه",
+     "b": 1
+    }
+   ],
+   "ok": "صنّفت كل المواقف!"
+  },
+  {
+   "type": "multi",
+   "q": "اختر كل الكلمات الجميلة التي نقولها عندما نسامح",
+   "cards": [
+    {
+     "i": "🤝",
+     "t": "سامحتك",
+     "ok": true
+    },
+    {
+     "i": "😊",
+     "t": "لا بأس",
+     "ok": true
+    },
+    {
+     "i": "🤲",
+     "t": "الله يسامحك",
+     "ok": true
+    },
+    {
+     "i": "💚",
+     "t": "ما في مشكلة",
+     "ok": true
+    },
+    {
+     "i": "😠",
+     "t": "سأنتقم منك",
+     "ok": false
+    },
+    {
+     "i": "🚫",
+     "t": "لستَ صديقي",
+     "ok": false
+    }
+   ],
+   "ok": "كلمات جميلة تُطفئ الزعل.",
+   "no": "هذه كلمة تزيد الزعل، اختر غيرها"
+  },
+  {
+   "type": "fill",
+   "q": "أكمل الآية الكريمة بالكلمات الصحيحة",
+   "say": "أكمل الآية: ولْيعفوا ولْيصفحوا، ألا تحبّون أن يغفر الله لكم",
+   "text": "﴿وَلْيَعْفُوا وَلْ___ ۗ أَلَا تُحِبُّونَ أَن يَغْفِرَ ___ لَكُمْ﴾",
+   "answers": [
+    "يَصْفَحُوا",
+    "اللَّهُ"
+   ],
+   "extra": [
+    "يَغْضَبُوا",
+    "النَّاسُ"
+   ],
+   "ok": "سورة النور: ٢٢"
+  },
+  {
+   "type": "fill",
+   "q": "أكمل الحديث الشريف",
+   "say": "أكمل الحديث: وما زاد الله عبدًا بعفو إلا عزًّا",
+   "text": "«وما ___ اللهُ عبدًا بعفوٍ إلا ___»",
+   "answers": [
+    "زاد",
+    "عِزًّا"
+   ],
+   "extra": [
+    "نقص",
+    "ذُلًّا"
+   ],
+   "ok": "رواه مسلم — العفو يرفعك ويزيدك عزًّا."
+  }
+ ]
+};
+
+
+const $=id=>document.getElementById(id);
+const TYPES={mcq:"اختيار من متعدد",tf:"صح أم خطأ؟",multi:"اختر كل الإجابات الصحيحة",face:"اضغط على الوجه",sort:"صنّف",order:"رتّب",match:"صِل",spell:"ركّب الكلمة",fill:"أكمل الفراغ",scene:"اضغط على الصورة",info:""};
+let name="",idx=0,score=0,clean=0,mistakes=0,t0=0,tick=null;
+const QN=DATA.items.filter(q=>q.type!=='info').length; let qi=0;
+
+$('startEmoji').textContent=DATA.icon; $('startTitle').textContent=DATA.title;
+$('nameIn').oninput=()=>$('nameBtn').disabled=$('nameIn').value.trim().length<2;
+$('nameIn').onkeydown=e=>{if(e.key==='Enter'&&!$('nameBtn').disabled)$('nameBtn').click();};
+$('nameBtn').onclick=()=>{name=$('nameIn').value.trim();idx=0;show('s-play');render();};
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0);}
+let actx;function tone(fs,d=.11,ty='sine'){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();fs.forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+k*d;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02);});}catch(e){}}
+const happy=()=>tone([523,659,784,1047]),soft=()=>tone([330,262],.18,'triangle'),click=()=>tone([700,900],.07);
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ar'));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function burst(){const b=$('confetti');['⭐','✨','💚','🌟'].forEach(c=>{for(let j=0;j<5;j++){const s=document.createElement('i');s.textContent=c;s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.5+'s';b.appendChild(s);setTimeout(()=>s.remove(),2800);}});}
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shakeEl(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+function wrong(el,msg){mistakes++;if(el)shakeEl(el);const f=$('fb');f.className='fb no';f.textContent=msg||'🤔 حاول مرة ثانية، أنت تقدر!';soft();}
+function hint(msg){const f=$('fb');f.className='fb';f.textContent='';}
+
+function render(){
+  clearInterval(tick);
+  const q=DATA.items[idx]; mistakes=0;
+  const box=$('box');
+  if(q.type==='info'&&q.breath){
+    $('stepChip').textContent='استراحة الهدوء 🌿';
+    box.innerHTML=`<p class="q">${q.text}</p><div class="ring" id="ring"><div class="rf" id="rf">😠</div><div class="rw" id="rw">جاهز؟</div><div class="rn" id="rn"></div></div>
+      <div class="dots">${'<i></i>'.repeat(3)}</div><button class="btn" id="bb">ابدأ التنفّس 🌬️</button><div id="nxw"></div>`;
+    const AR=['١','٢','٣','٤','٥'],F=['😠','😐','🙂','😊'],ring=$('ring');
+    $('bb').onclick=()=>{$('bb').style.display='none';let t=0;const L=(f,ms)=>setTimeout(f,ms);
+      for(let n=0;n<3;n++){
+        L(()=>{ring.style.transitionDuration='4s';ring.style.transform='scale(1)';$('rw').textContent='شهيييق 🌬️';},t);
+        for(let k=0;k<4;k++)L(()=>$('rn').textContent=AR[k],t+k*1000);t+=4000;
+        L(()=>{ring.style.transitionDuration='5s';ring.style.transform='scale(.6)';$('rw').textContent='زفيييير 🍃';},t);
+        for(let k=0;k<5;k++)L(()=>$('rn').textContent=AR[k],t+k*1000);t+=5000;
+        L(()=>{document.querySelectorAll('.dots i')[n].classList.add('on');$('rf').textContent=F[n+1];$('rn').textContent='';},t);
+      }
+      L(()=>{$('rw').textContent='أحسنت، هدأت 😊';happy();$('nxw').innerHTML=`<div style="margin-top:14px"><button class="btn" id="nx">التالي ◀</button></div>`;$('nx').onclick=next;},t+200);
+    };
+    return;
+  }
+  if(q.type==='info'){
+    $('stepChip').textContent=DATA.title;
+    box.innerHTML=`<div class="emoji">${q.e||''}</div>${q.quote?`<div class="sentence" style="font-size:clamp(22px,5vw,34px)">${q.text}<div style="font-family:'Baloo Bhaijaan 2';font-size:.6em;color:#5b6b82">${q.src||''}</div></div>`:`<p class="q">${q.text}</p>`}
+      <button class="speak" id="sp">🔊 اسمع</button><div style="margin-top:16px"><button class="btn" id="nx">${idx===DATA.items.length-1?'أنهيت ✅':'التالي ◀'}</button></div>`;
+    $('sp').onclick=()=>speak(q.say||q.text.replace(/[﴿﴾«»]/g,''));$('nx').onclick=next;return;
+  }
+  qi=DATA.items.slice(0,idx+1).filter(x=>x.type!=='info').length;
+  $('stepChip').textContent=`سؤال ${qi} من ${QN}`;
+  box.innerHTML=`<span class="type">${TYPES[q.type]}</span>${q.e?`<div class="qe">${q.e}</div>`:''}<p class="q">${q.q}</p>
+    <button class="speak" id="sp">🔊 اسمع السؤال</button><div class="timer"><i id="tb"></i></div>
+    <div class="area" id="area"></div><div class="fb" id="fb"></div><div id="nxw"></div>`;
+  $('sp').onclick=()=>speak(q.say||q.q);
+  t0=Date.now();
+  tick=setInterval(()=>{const el=(Date.now()-t0)/1000;$('tb')&&( $('tb').style.width=Math.max(0,100-el*100/60)+'%');},250);
+  R[q.type](q,$('area'));
+}
+
+function done(q){
+  clearInterval(tick);
+  const el=(Date.now()-t0)/1000;
+  let p=mistakes===0?Math.max(500,Math.round(1000-el*500/60)):200;
+  if(mistakes===0)clean++;
+  score+=p;$('scoreChip').textContent='⭐ '+score;
+  const pe=document.createElement('div');pe.className='pts';pe.textContent='+'+p;document.body.appendChild(pe);setTimeout(()=>pe.remove(),1300);
+  const f=$('fb');f.className='fb ok';f.textContent=(mistakes===0?'🌟 ممتاز! ':'👏 أحسنت! ')+(q.ok||'');
+  $('nxw').innerHTML=`<div style="margin-top:14px"><button class="btn" id="nx">التالي ◀</button></div>`;$('nx').onclick=next;
+  happy();burst();
+}
+function next(){try{speechSynthesis.cancel()}catch(e){};idx++;if(idx>=DATA.items.length)return end();render();}
+
+const R={
+  mcq(q,a){
+    const shapes=['▲','◆','●','■'];
+    const opts=shuffle(q.opts.map((t,k)=>({t,ok:k===0})));
+    a.innerHTML=`<div class="tiles"></div>`;
+    opts.forEach((o,k)=>{const b=document.createElement('button');b.className='tile t'+k;b.innerHTML=`<span class="s">${shapes[k]}</span><span>${o.t}</span>`;
+      b.onclick=()=>{if(o.ok){a.querySelectorAll('.tile').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('dim')});b.classList.add('win');done(q);}else{b.disabled=true;b.classList.add('dim');wrong(b,q.no);}};
+      a.firstChild.appendChild(b);});
+  },
+  tf(q,a){
+    a.innerHTML=`<div class="tiles tf"><button class="tile t3" data-v="1">✓ صح</button><button class="tile t0" data-v="0">✗ خطأ</button></div>`;
+    a.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const v=b.dataset.v==='1';
+      if(v===q.answer){a.querySelectorAll('.tile').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('dim')});b.classList.add('win');done(q);}
+      else{b.disabled=true;b.classList.add('dim');wrong(b,q.no);}});
+  },
+  face(q,a){
+    a.innerHTML=`<div class="faces"></div>`;
+    shuffle(q.faces.map((f,k)=>({f,ok:k===0}))).forEach(o=>{const b=document.createElement('button');b.className='face';b.textContent=o.f;
+      b.onclick=()=>{if(o.ok){b.classList.add('ok');a.querySelectorAll('.face').forEach(x=>x.disabled=true);done(q);}else{b.classList.add('bad');b.disabled=true;wrong(b,q.no);}};
+      a.firstChild.appendChild(b);});
+  },
+  multi(q,a){
+    const need=q.cards.filter(c=>c.ok).length;let got=0;
+    a.innerHTML=`<div class="counter" id="cn">وجدت 0 من ${need}</div><div class="cards"></div>`;
+    shuffle(q.cards).forEach(c=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<span class="i">${c.i}</span>${c.t}`;
+      b.onclick=()=>{if(c.ok){b.classList.add('ok');b.disabled=true;got++;click();$('cn').textContent=`وجدت ${got} من ${need}`;$('fb').className='fb';
+        if(got===need){a.querySelectorAll('.card').forEach(x=>x.disabled=true);done(q);}}
+        else{b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),700);wrong(b,q.no);}};
+      a.lastChild.appendChild(b);});
+  },
+  sort(q,a){
+    const list=shuffle(q.cards);let k=0;const cnt=[0,0];
+    a.innerHTML=`<div class="sortcard" id="sc"></div><div class="bins">
+      <button class="bin binA" data-b="0"><span class="i">${q.bins[0].i}</span>${q.bins[0].t}<span class="n" id="n0">0</span></button>
+      <button class="bin binB" data-b="1"><span class="i">${q.bins[1].i}</span>${q.bins[1].t}<span class="n" id="n1">0</span></button></div>`;
+    const showCard=()=>{const c=list[k];$('sc').innerHTML=`<span class="i">${c.i}</span>${c.t}<div style="font-size:.55em;color:#5b6b82">${k+1} / ${list.length}</div>`;};
+    showCard();
+    a.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{if(k>=list.length)return;const c=list[k],bi=+b.dataset.b;
+      if(c.b===bi){cnt[bi]++;$('n'+bi).textContent=cnt[bi];click();$('fb').className='fb';k++;
+        if(k>=list.length){$('sc').innerHTML='<span class="i">✅</span>صنّفت كل البطاقات!';a.querySelectorAll('.bin').forEach(x=>x.disabled=true);done(q);}else showCard();}
+      else wrong($('sc'),q.no);});
+  },
+  order(q,a){
+    let k=0;
+    a.innerHTML=`<div class="slots">${q.steps.map((_,i)=>`<div class="slot" id="sl${i}"><b>${i+1}</b><span></span></div>`).join('')}</div><div class="cards"></div>`;
+    shuffle(q.steps.map((s,i)=>({...s,i}))).forEach(s=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<span class="i">${s.i_}</span>${s.t}`;
+      b.onclick=()=>{if(s.i===k){const sl=$('sl'+k);sl.classList.add('full');sl.lastChild.textContent=s.i_+' '+s.t;b.disabled=true;b.style.visibility='hidden';k++;click();$('fb').className='fb';
+        if(k===q.steps.length)done(q);}else wrong(b,q.no||'🤔 ماذا حدث قبل ذلك؟');};
+      a.lastChild.appendChild(b);});
+  },
+  match(q,a){
+    const colors=['#1368ce','#26890c','#d89e00','#e21b3c','#8e44ad'];let sel=null,m=0;
+    a.innerHTML=`<div class="match"><div class="col" id="cl"></div><div class="col" id="cr"></div></div>`;
+    q.pairs.forEach((p,i)=>{const b=document.createElement('button');b.className='m';b.dataset.k=i;b.innerHTML=`<span class="i">${p[0]}</span><br>${p[1]}`;
+      b.onclick=()=>{a.querySelectorAll('#cl .m').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b;click();};$('cl').appendChild(b);});
+    shuffle(q.pairs.map((p,i)=>({p,i}))).forEach(o=>{const b=document.createElement('button');b.className='m';b.innerHTML=`<span class="i">${o.p[2]}</span><br>${o.p[3]}`;
+      b.onclick=()=>{if(!sel){shakeEl(b);const f=$('fb');f.className='fb no';f.textContent='👉 اختر أولًا من العمود الأول';return;}
+        if(+sel.dataset.k===o.i){const c=colors[m%colors.length];[sel,b].forEach(x=>{x.classList.add('done');x.classList.remove('sel');x.style.background=c;x.disabled=true;});sel=null;m++;click();$('fb').className='fb';
+          if(m===q.pairs.length)done(q);}
+        else wrong(b,q.no);};
+      $('cr').appendChild(b);});
+  },
+  spell(q,a){
+    const L=[...q.word];let k=0;
+    a.innerHTML=`<div class="lslots">${L.map((_,i)=>`<div class="ls" id="ls${i}"></div>`).join('')}</div><div class="letters"></div>`;
+    shuffle([...L,...(q.extra||[])]).forEach(ch=>{const b=document.createElement('button');b.className='lt';b.textContent=ch;
+      b.onclick=()=>{if(ch===L[k]){$('ls'+k).textContent=ch;b.disabled=true;k++;click();$('fb').className='fb';
+        if(k===L.length){a.querySelector('.lslots').innerHTML=`<div class="word">${q.word}</div>`;a.querySelectorAll('.lt').forEach(x=>x.disabled=true);done(q);}}
+        else wrong(b,q.no||'🤔 ابحث عن الحرف الصحيح');};
+      a.lastChild.appendChild(b);});
+  },
+  fill(q,a){
+    const parts=q.text.split('___');let k=0;
+    a.innerHTML=`<div class="sentence">${parts.map((p,i)=>i<parts.length-1?`${p}<span class="blank${i===0?' cur':''}" id="bl${i}">&nbsp;</span>`:p).join('')}</div><div class="chips"></div>`;
+    shuffle([...q.answers,...q.extra]).forEach(w=>{const b=document.createElement('button');b.className='chipb';b.textContent=w;
+      b.onclick=()=>{if(w===q.answers[k]){const bl=$('bl'+k);bl.textContent=w;bl.classList.remove('cur');b.disabled=true;k++;click();$('fb').className='fb';
+        if(k<q.answers.length)$('bl'+k).classList.add('cur');else{a.querySelectorAll('.chipb').forEach(x=>x.disabled=true);done(q);}}
+        else wrong(b,q.no);};
+      a.lastChild.appendChild(b);});
+  },
+  scene(q,a){
+    const need=q.items.filter(x=>x.ok).length;let got=0;
+    a.innerHTML=`<div class="counter" id="cn">وجدت 0 من ${need}</div><div class="scene${q.park?' park':''}" id="sc">${q.park?'<div style="position:absolute;top:6%;right:8%;font-size:clamp(34px,8vw,56px)">☀️</div><div style="position:absolute;top:22%;right:72%;font-size:clamp(40px,9vw,64px)">🌳</div>':'<div class="win" style="right:10%"></div><div class="win" style="right:70%"></div>'}</div>`;
+    q.items.forEach(it=>{const b=document.createElement('button');b.className='it';b.textContent=it.i;b.style.right=it.x+'%';b.style.top=it.y+'%';
+      b.onclick=()=>{if(b.classList.contains('ok'))return;
+        if(it.ok){b.classList.add('ok');got++;click();$('cn').textContent=`وجدت ${got} من ${need}`;$('fb').className='fb';
+          const l=document.createElement('div');l.className='lbl';l.textContent=it.t;l.style.right=it.x+'%';l.style.top=`calc(${it.y}% + 6%)`;$('sc').appendChild(l);
+          if(got===need){$('sc').querySelectorAll('.it').forEach(x=>x.disabled=true);done(q);}}
+        else wrong(b,`${it.t} — ${q.no||'هذا لا يحتاج مساعدة، ابحث عن غيره'}`);};
+      $('sc').appendChild(b);});
+  }
+};
+
+function end(){
+  const stars=Math.round(clean/QN*5);
+  const d=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('cert').innerHTML=`<div class="emoji">🏅</div><h2>شهادة إنجاز</h2><p class="sub" style="margin:0">نشهد أنّ البطل</p>
+    <div class="nm">${esc(name)}</div><p class="sub" style="margin:.2em 0">أنهى واجب «${DATA.title}» ${DATA.icon}</p>
+    <div style="font-size:clamp(30px,7vw,48px)">${'⭐'.repeat(stars)}${'☆'.repeat(5-stars)}</div>
+    <div class="big">${score} نقطة</div>
+    <p class="sub" style="margin:.2em 0">أجاب ${clean} من ${QN} من أول محاولة</p>
+    <p class="sub" style="margin:.4em 0 0">${d}</p><p class="sub" style="margin:0">شعبة أحباب الرحمن 🌸</p>`;
+  show('s-end');happy();burst();setTimeout(burst,700);
+}
+</script>
+</body>
+</html>
